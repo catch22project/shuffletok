@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0d14" />
+  <meta name="description" content="A private, randomized player for videos you've liked on TikTok." />
+  <title>Heartshuffle — Your likes, unexpected</title>
+  <style>
+    :root {color-scheme: dark; --bg:#0b0d14; --panel:#151824; --panel2:#1c2030; --edge:#303447; --text:#f5f5f8; --muted:#a6aabc; --pink:#f676ac; --violet:#9291ff; --good:#8ce7bc; --danger:#ff909d}
+    *{box-sizing:border-box}
+    html,body{min-height:100%;margin:0}
+    body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 85% -12%,#262047 0%,transparent 44%),radial-gradient(ellipse at 0% 94%,#19233b 0%,transparent 34%),var(--bg);color:var(--text)}
+    button,input,textarea{font:inherit} button{cursor:pointer} button:disabled{opacity:.38;cursor:not-allowed}
+    button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--violet);outline-offset:3px}
+    a{color:inherit}
+    .shell{max-width:1100px;min-height:100vh;margin:0 auto;padding:24px 26px 30px;display:flex;flex-direction:column;gap:19px}
+    .top{display:flex;justify-content:space-between;gap:16px;align-items:center}
+    .brand{display:flex;align-items:center;gap:11px}
+    .mark{height:39px;width:39px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(130deg,#ff83b1,#8c8bf4);color:#151220;font-size:23px;font-weight:900;box-shadow:0 5px 35px #f676ac22}
+    .brand-name{font-size:17px;font-weight:750;letter-spacing:-.5px}
+    .subtitle{font-size:11px;color:var(--muted);letter-spacing:.11em;text-transform:uppercase;margin-top:3px}
+    .header-buttons{display:flex;align-items:center;gap:9px}
+    .pill{padding:8px 10px;border:1px solid #3b3c52;border-radius:30px;color:#c9c9d8;font-size:12px;white-space:nowrap}
+    .button{border:1px solid var(--edge);background:#232638;color:#f8f8ff;border-radius:13px;padding:11px 16px;font-weight:650;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background .15s,transform .15s}
+    .button:hover:not(:disabled){background:#303449}.button:active:not(:disabled){transform:scale(.985)}
+    .button.primary{border-color:#b36eaf;background:linear-gradient(112deg,#e76ca1,#8a80ed);color:#130f21;box-shadow:0 10px 30px #a46cd324}
+    .button.primary:hover:not(:disabled){background:linear-gradient(112deg,#ff88b5,#a8a0ff)}
+    .button.transparent{background:transparent;border-color:#323545}.button.tiny{padding:9px 13px}
+    .main{display:grid;grid-template-columns:minmax(0,1fr) 282px;gap:23px;align-items:start;flex:1}
+    .left{min-width:0}.viewer{position:relative;min-height:550px;height:min(71vh,780px);border:1px solid var(--edge);border-radius:25px;background:linear-gradient(146deg,#171b29,#121521 55%,#151827);display:flex;align-items:center;justify-content:center;overflow:hidden}
+    .viewer:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 48% 40%,#242040 0%,transparent 55%);pointer-events:none}
+    .device{position:relative;max-width:100%;width:350px;height:calc(100% - 28px);max-height:720px;min-height:0;border:1px solid #393c4a;border-radius:22px;background:#020205;overflow:hidden;box-shadow:0 25px 75px #0007}
+    .device iframe{width:100%;height:100%;border:0;background:#000;display:block}
+    .empty{position:relative;z-index:1;text-align:center;padding:20px;max-width:340px}
+    .art{width:112px;height:112px;margin:0 auto 22px;border:1px solid #555169;border-radius:32px;display:grid;place-items:center;background:linear-gradient(145deg,#303049,#1e2130);transform:rotate(-8deg);box-shadow:0 30px 45px #0004;font-size:62px;color:var(--pink)}
+    h1{font-size:28px;letter-spacing:-1.05px;line-height:1.13;margin:0 0 12px} h2{font-size:16px;letter-spacing:-.4px;margin:0} p{line-height:1.55;color:var(--muted);font-size:14px}
+    .empty .button{margin-top:12px}
+    .under{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:13px}
+    .controls{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+    .count{font-size:12px;color:#aeb1c3;font-variant-numeric:tabular-nums}
+    .side{display:flex;flex-direction:column;gap:13px}
+    .side-card{background:#171a27cc;border:1px solid var(--edge);border-radius:20px;padding:19px}
+    .card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+    .stat-num{font-size:42px;font-weight:760;letter-spacing:-2px;line-height:1.1;margin:17px 0 0}
+    .stat-text{font-size:12px;color:var(--muted);margin:5px 0 17px}
+    .full{width:100%}
+    .side-card p{font-size:12.5px;margin:8px 0 13px}
+    .check-row{display:flex;gap:10px;align-items:flex-start;margin:16px 0 8px;font-size:13px;line-height:1.5;color:#d7d8e1}
+    .check-row input{width:17px;height:17px;flex:none;accent-color:#d383c1;cursor:pointer;margin-top:1px}
+    .rule{height:1px;background:#343648;margin:17px 0}
+    .small{font-size:12px;color:var(--muted)}
+    .mini-actions{display:flex;gap:9px;flex-wrap:wrap}
+    .mini-actions .button{flex:1}
+    .foot{font-size:11px;color:#81869c;text-align:center;padding:0 0 5px}
+    .dialog-backdrop{position:fixed;inset:0;background:#03040bc9;backdrop-filter:blur(8px);z-index:5;display:grid;place-items:center;padding:15px}
+    .dialog{position:relative;width:min(590px,100%);max-height:min(92vh,850px);overflow-y:auto;border:1px solid #494459;border-radius:24px;padding:26px;background:#191c2a;box-shadow:0 30px 90px #0009}
+    .close{position:absolute;right:14px;top:14px;width:35px;height:35px;border:1px solid #46485a;border-radius:12px;background:#232639;color:#eee;font-size:20px}
+    .step{display:flex;align-items:center;gap:10px;color:#e7e6f1;font-size:14px;margin-top:15px}
+    .step-number{display:grid;place-items:center;flex:none;width:27px;height:27px;border-radius:50%;background:#34364c;color:#f6c0d8;font-weight:750;font-size:12px}
+    .upload-zone{display:block;margin-top:18px;padding:23px;border:1px dashed #77718e;border-radius:16px;text-align:center;cursor:pointer;background:#2424357d;color:#f3eff6}
+    .upload-zone:hover{background:#303149}
+    .upload-zone span{display:block;margin-top:7px;color:#adb1c4;font-size:12px}
+    textarea{width:100%;background:#111420;border:1px solid #424458;border-radius:14px;padding:13px;color:#fff;resize:vertical;min-height:80px;font-size:12px}
+    .import-msg{min-height:23px;font-size:12px;margin-top:11px;color:var(--good)}
+    .import-msg.error{color:var(--danger)}
+    .note{padding:12px 14px;border-radius:13px;background:#232738;color:#c5c5d8;font-size:12px;line-height:1.6;margin-top:15px}
+    .hidden{display:none!important}
+    @media(max-width:830px){.shell{padding:14px;gap:14px}.main{grid-template-columns:1fr}.viewer{height:65vh;min-height:430px}.device{height:calc(100% - 16px)}.side{display:grid;grid-template-columns:1fr 1fr}.top{flex-wrap:wrap}.header-buttons{margin-left:auto}}
+    @media(max-width:500px){.shell{padding:12px}.top{gap:9px}.header-buttons .pill{display:none}.viewer{height:min(69vh,660px);min-height:405px;border-radius:17px}.device{border-radius:14px;border:0;height:100%;max-height:none;width:100%}.side{grid-template-columns:1fr}.under{justify-content:center}.count{width:100%;text-align:center;order:-1}.controls{justify-content:center}.dialog{padding:24px 17px}.brand-name{font-size:16px}.button{padding:11px 13px}}
+    @media(prefers-reduced-motion: reduce){.button{transition:none}}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="top">
+      <div class="brand"><div class="mark" aria-hidden="true">♥</div><div><div class="brand-name">heartshuffle</div><div class="subtitle">your likes, unexpected</div></div></div>
+      <div class="header-buttons"><span class="pill">◉ local library</span><button class="button tiny" id="importTop">＋ Import likes</button></div>
+    </header>
+    <main class="main">
+      <div class="left">
+        <section class="viewer" aria-label="TikTok video viewer">
+          <div class="empty" id="empty">
+            <div class="art" aria-hidden="true">♥</div>
+            <h1>Your favorites, in a different order.</h1>
+            <p>Import your TikTok liked-video history. We'll build a shuffle from your own saved links, with no account login required.</p>
+            <button class="button primary" id="emptyImport">Import your likes ↗</button>
+            <div class="small" style="margin-top:13px">No files are uploaded to our servers.</div>
+          </div>
+          <div class="device hidden" id="device"><iframe id="player" title="TikTok video" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+        </section>
+        <div class="under">
+          <div class="controls">
+            <button class="button transparent" id="previous" disabled title="Previous video">← Previous</button>
+            <button class="button primary" id="shuffle" disabled>⤨ Shuffle & play</button>
+            <button class="button transparent" id="next" disabled title="Skip to next random video">Next →</button>
+          </div>
+          <span class="count" id="counter">Import your likes to begin</span>
+        </div>
+        <div class="small" style="margin-top:12px">If a video doesn't start, tap Play inside the player. Some mobile browsers limit autoplay with sound.</div>
+      </div>
+      <aside class="side">
+        <section class="side-card">
+          <div class="card-top"><h2>Your library</h2><span aria-hidden="true" style="color:var(--pink)">♥</span></div>
+          <div class="stat-num" id="libraryCount">0</div>
+          <div class="stat-text">liked videos ready to shuffle</div>
+          <button class="button full" id="importSide">＋ Add videos</button>
+          <div class="rule"></div>
+          <div class="small" id="roundStatus">No shuffle started yet.</div>
+        </section>
+        <section class="side-card">
+          <h2>Playback</h2>
+          <label class="check-row"><input id="autoNext" type="checkbox" checked /><span><strong>Auto-next</strong><br /><span class="small">Pick another random video when one ends.</span></span></label>
+          <div class="rule"></div>
+          <button class="button full transparent" id="openOriginal" disabled>↗ Open current video in TikTok</button>
+          <p>Removed, private, or region-restricted videos may not play in the embedded player.</p>
+        </section>
+        <section class="side-card">
+          <h2>Your data</h2>
+          <p>Only video links are saved in this browser. Your original TikTok export stays on your device.</p>
+          <div class="mini-actions"><button class="button transparent tiny" id="backup" disabled>↓ Back up</button><button class="button transparent tiny" id="clear" disabled>Clear all</button></div>
+        </section>
+      </aside>
+    </main>
+    <footer class="foot">Independent personal project · Not affiliated with TikTok · Video playback is provided by TikTok</footer>
+  </div>
+  <div class="dialog-backdrop hidden" id="dialogBackdrop" role="presentation">
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+      <button class="close" id="closeDialog" aria-label="Close">×</button>
+      <div class="subtitle" style="margin-bottom:11px">Step one</div><h1 id="dialogTitle">Bring your likes.</h1>
+      <p>In TikTok, go to <strong>Profile → ☰ → Settings and privacy → Account → Download your data</strong>. Choose <strong>JSON</strong> and request your data. When it's available, bring the file here.</p>
+      <div class="step"><span class="step-number">1</span><strong>Choose your TikTok export</strong></div>
+      <label for="fileInput" class="upload-zone">↥ Choose .zip, .json, or Like List.txt files<span>For a ZIP export, the app reads only the relevant liked-video data.</span></label>
+      <input id="fileInput" type="file" accept=".zip,.json,.txt,application/json,application/zip,text/plain" multiple class="hidden" />
+      <div class="step"><span class="step-number">2</span><strong>Or paste video links</strong></div>
+      <p class="small">One or several TikTok video links, separated by lines or spaces.</p>
+      <textarea id="pasteLinks" placeholder="https://www.tiktok.com/@creator/video/6718335390845095173"></textarea>
+      <button id="pasteButton" class="button tiny" style="margin-top:8px">Add pasted links</button>
+      <div class="import-msg" id="importMsg" role="status" aria-live="polite"></div>
+      <div class="note"><strong>Privacy:</strong> This page processes your export locally and stores only the video links. No login, tracking, or app server. Video playback itself connects to TikTok. Short tiktok.com/t/ links cannot be resolved locally; use full video links or your export.</div>
+    </div>
+  </div>
+  <script>
+  (() => {
+    'use strict';
+    const STORAGE_KEY = 'heartshuffle-library-v1';
+    const OPTIONS_KEY = 'heartshuffle-options-v1';
+    const byId = id => document.getElementById(id);
+    const els = Object.fromEntries(['empty','device','player','previous','shuffle','next','counter','libraryCount','roundStatus','openOriginal','backup','clear','autoNext','dialogBackdrop','fileInput','pasteLinks','pasteButton','importMsg'].map(id=>[id,byId(id)]));
+    const lib = new Map();
+    let bag = [], history = [], current = null, roundsCompleted = 0, playsThisRound = 0;
+
+    const escapeRegex = /(?:https?:\/\/)?(?:www\.|m\.)?(?:tiktok\.com|tiktokv\.com)\/[^\s"'<>\]\[()]+/gi;
+    function normalizeUrl(raw) {
+      let url = String(raw).replace(/&amp;/g,'&').replace(/[.,;!?}]+$/,'');
+      if(!/^https?:\/\//i.test(url)) url = 'https://' + url;
+      const m = url.match(/\/(?:video|v)\/(\d{15,25})(?:\b|\/|\.|\?|#)/i) || url.match(/\/player\/v1\/(\d{15,25})(?:\b|\/|\?|#)/i);
+      if(!m) return null;
+      return {id:m[1], url};
+    }
+    function urlsInText(text) {
+      const matches = String(text).match(escapeRegex) || [];
+      return matches.map(normalizeUrl).filter(Boolean);
+    }
+    function saveLibrary() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...lib.values()])); return true; }
+      catch(e) { return false; }
+    }
+    function restore() {
+      try {
+        const data = JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');
+        for(const item of data) {const v=normalizeUrl(typeof item==='string'?item:item.url);if(v)lib.set(v.id,v);}
+      }catch(e){ /* Invalid previous storage is ignored. */ }
+      try { els.autoNext.checked = JSON.parse(localStorage.getItem(OPTIONS_KEY)||'{"autoNext":true}').autoNext !== false; }catch(e){}
+      render();
+    }
+    function status(message,error=false){els.importMsg.textContent=message;els.importMsg.classList.toggle('error',error);}
+    function addLinks(links){
+      const before=lib.size;
+      for(const l of links){const normalized = typeof l==='string'?normalizeUrl(l):normalizeUrl(l.url);if(normalized&&!lib.has(normalized.id)) lib.set(normalized.id,normalized);}
+      const added=lib.size-before;
+      if(added){
+        if(!saveLibrary()) status('Imported, but browser storage is full or disabled. Back up your list before closing this page.',true);
+        else status(`Added ${added.toLocaleString()} video${added===1?'':'s'}! ${lib.size.toLocaleString()} in your library.`);
+        bag=[];history=[];current=null;roundsCompleted=0;playsThisRound=0;stopPlayer();
+        render();
+      } else status('No new full TikTok video URLs found. Try the Like List from your export.',true);
+      return added;
+    }
+    function isLikeKey(key){
+      const k=key.toLowerCase().replace(/[^a-z]/g,'');
+      return ['likelist','itemfavoritelist','likedvideos','likedvideolist','videosliked','likedposts','likeslist'].includes(k);
+    }
+    function findInJson(data, filename='') {
+      if (data && data.application === 'heartshuffle' && Array.isArray(data.videos)) {
+        return data.videos.map(item => normalizeUrl(typeof item === 'string' ? item : item.url)).filter(Boolean);
+      }
+      const found=[];const direct=isLikeKey(filename.replace(/\.(json|txt)$/i,''));
+      function walk(value, inLikes, depth){
+        if(depth>35||value===null)return;
+        if(typeof value==='string') {if(inLikes)found.push(...urlsInText(value));return;}
+        if(Array.isArray(value)){for(const item of value)walk(item,inLikes,depth+1);return;}
+        if(typeof value==='object')for(const [key, child] of Object.entries(value)){
+          if(isLikeKey(key))walk(child,true,depth+1);
+          else if(inLikes)walk(child,true,depth+1);
+          else if(typeof child==='object')walk(child,false,depth+1);
+        }
+      }
+      walk(data,direct,0);
+      return found;
+    }
+    async function readTextEntry(filename, text){
+      if(filename.toLowerCase().endsWith('.json')){
+        const data=JSON.parse(text);
+        return findInJson(data,filename);
+      }
+      if(filename.toLowerCase().endsWith('.txt')){
+        const basename=filename.split('/').pop()||filename;
+        if(isLikeKey(basename.replace(/\.txt$/i,'')))return urlsInText(text);
+        // Some exports ship all activity in one text file. Only match the Like List section.
+        const match=text.match(/(?:^|\n)\s*(?:Like List|Liked Videos)\s*(?:\n|:)([\s\S]*?)(?=\n\s*(?:Favorite Videos|Watch History|Video Browsing History|Following List|Follower List|Share History|Search History|$))/i);
+        return match?urlsInText(match[1]):[];
+      }
+      return [];
+    }
+    // ZIP reader using built-in browser APIs: no libraries, server, or network required.
+    async function readZip(file){
+      const buf=await file.arrayBuffer(), view=new DataView(buf), bytes=new Uint8Array(buf), decoder=new TextDecoder();
+      const len=buf.byteLength;
+      let eocd=-1;
+      for(let p=len-22;p>=Math.max(0,len-65557);p--){if(view.getUint32(p,true)===0x06054b50){eocd=p;break;}}
+      if(eocd<0)throw Error('Not a valid ZIP file.');
+      const count=view.getUint16(eocd+10,true), pos=view.getUint32(eocd+16,true);
+      if(pos>=len||count===65535)throw Error('This ZIP format is not supported. Unzip it and import Like List.txt or the JSON file.');
+      let cursor=pos; const entries=[];
+      for(let i=0;i<count;i++){
+        if(cursor+46>len||view.getUint32(cursor,true)!==0x02014b50)throw Error('Could not read the ZIP file index.');
+        const method=view.getUint16(cursor+10,true), compressed=view.getUint32(cursor+20,true);
+        const nameLen=view.getUint16(cursor+28,true),extraLen=view.getUint16(cursor+30,true),commentLen=view.getUint16(cursor+32,true),loc=view.getUint32(cursor+42,true);
+        const name=decoder.decode(bytes.subarray(cursor+46,cursor+46+nameLen));
+        if(!name.endsWith('/'))entries.push({name,method,compressed,loc});
+        cursor+=46+nameLen+extraLen+commentLen;
+      }
+      const liked=entries.filter(e=>/(?:^|\/)(?:like[ _-]?list|liked[ _-]?videos)(?:\.[jt][sx]t|\.json)?$/i.test(e.name));
+      const json=entries.filter(e=>/\.json$/i.test(e.name)&&!liked.includes(e));
+      const selected=liked.length?liked:json;
+      if(!selected.length) throw Error('No Like List or JSON files in this ZIP.');
+      const found=[];
+      for(const entry of selected){
+        if(entry.loc+30>len||view.getUint32(entry.loc,true)!==0x04034b50)continue;
+        const nameLen=view.getUint16(entry.loc+26,true),exLen=view.getUint16(entry.loc+28,true);
+        const start=entry.loc+30+nameLen+exLen,end=start+entry.compressed;
+        if(end>len)continue;
+        const payload=bytes.slice(start,end);
+        let text;
+        if(entry.method===0)text=decoder.decode(payload);
+        else if(entry.method===8){
+          if(!('DecompressionStream' in window))throw Error('ZIP reading is unavailable in this browser. Unzip the export and choose the JSON or Like List.txt file.');
+          const stream=new Blob([payload]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+          text=await new Response(stream).text();
+        } else continue;
+        try {found.push(...await readTextEntry(entry.name,text));} catch(e) {if(liked.includes(entry))throw e;}
+      }
+      return found;
+    }
+    async function importFiles(files){
+      if(!files.length)return;
+      status('Reading your files locally…');
+      let results=[],errors=[];
+      for(const file of files){
+        try{
+          if(file.name.toLowerCase().endsWith('.zip'))results.push(...await readZip(file));
+          else results.push(...await readTextEntry(file.name,await file.text()));
+        }catch(e){errors.push(`${file.name}: ${e.message}`);}
+      }
+      if(results.length)addLinks(results);
+      else status(errors.length?errors.join(' · '):'No liked-video links found. Try the TikTok JSON export or the file named Like List.txt.',true);
+      els.fileInput.value='';
+    }
+    function shuffleBag(){
+      bag=[...lib.keys()];
+      for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]];}
+      if(bag.length>1&&bag[bag.length-1]===current){[bag[0],bag[bag.length-1]]=[bag[bag.length-1],bag[0]];}
+      playsThisRound=0;roundsCompleted++;
+    }
+    function playId(id){
+      current=id;
+      els.empty.classList.add('hidden');els.device.classList.remove('hidden');
+      els.player.src=`https://www.tiktok.com/player/v1/${encodeURIComponent(id)}?autoplay=1&loop=0&rel=0&description=0&music_info=0`;
+      render();
+    }
+    function stopPlayer(){els.player.removeAttribute('src');els.device.classList.add('hidden');els.empty.classList.remove('hidden');}
+    function next(){
+      if(!lib.size)return;
+      if(!bag.length)shuffleBag();
+      const id=bag.pop();
+      history.push(id);playsThisRound++;
+      playId(id);
+    }
+    function previous(){
+      if(history.length<2)return;
+      const last=history.pop();bag.push(last);
+      const old=history[history.length-1];playsThisRound=Math.max(0,playsThisRound-1);playId(old);
+    }
+    function render(){
+      const n=lib.size;
+      els.libraryCount.textContent=n.toLocaleString();
+      for(const id of ['shuffle','next','backup','clear'])els[id].disabled=!n;
+      els.previous.disabled=history.length<2;
+      els.openOriginal.disabled=!current;
+      els.shuffle.textContent=current?'⤨ Reshuffle':'⤨ Shuffle & play';
+      els.counter.textContent=current?`${history.length.toLocaleString()} videos visited · ${bag.length.toLocaleString()} left this round`:(n?`${n.toLocaleString()} videos in your library`:'Import your likes to begin');
+      els.roundStatus.textContent=current?`Round ${roundsCompleted}: ${playsThisRound.toLocaleString()} played · ${bag.length.toLocaleString()} still to come`:'No shuffle started yet.';
+    }
+    function openDialog(){els.dialogBackdrop.classList.remove('hidden');status('');}
+    function closeDialog(){els.dialogBackdrop.classList.add('hidden');}
+    for(const id of ['importTop','emptyImport','importSide'])byId(id).addEventListener('click',openDialog);
+    byId('closeDialog').addEventListener('click',closeDialog);
+    els.dialogBackdrop.addEventListener('click',e=>{if(e.target===els.dialogBackdrop)closeDialog();});
+    document.addEventListener('keydown',e=>{
+      if(e.key==='Escape')closeDialog();
+      if(els.dialogBackdrop.classList.contains('hidden')&&e.target.tagName!=='TEXTAREA'&&e.target.tagName!=='INPUT'){
+        if(e.key==='ArrowRight')next();if(e.key==='ArrowLeft')previous();
+      }
+    });
+    els.fileInput.addEventListener('change',e=>importFiles([...e.target.files]));
+    els.pasteButton.addEventListener('click',()=>{const links=urlsInText(els.pasteLinks.value);if(links.length){addLinks(links);els.pasteLinks.value='';}else status('Paste at least one full TikTok /video/ link (not a shortened /t/ link).',true);});
+    els.shuffle.addEventListener('click',()=>{bag=[];history=[];current=null;roundsCompleted=0;next();});
+    els.next.addEventListener('click',next);
+    els.previous.addEventListener('click',previous);
+    els.autoNext.addEventListener('change',()=>{try{localStorage.setItem(OPTIONS_KEY,JSON.stringify({autoNext:els.autoNext.checked}));}catch(e){}});
+    els.openOriginal.addEventListener('click',()=>{const v=lib.get(current);if(v)window.open(v.url,'_blank','noopener,noreferrer');});
+    els.clear.addEventListener('click',()=>{
+      if(!confirm(`Remove all ${lib.size.toLocaleString()} imported video links from this browser? This won't change your TikTok account.`))return;
+      lib.clear();bag=[];history=[];current=null;roundsCompleted=0;playsThisRound=0;stopPlayer();saveLibrary();render();
+    });
+    els.backup.addEventListener('click',()=>{
+      const data=JSON.stringify({application:'heartshuffle',exportedAt:new Date().toISOString(),videos:[...lib.values()]},null,2);
+      const url=URL.createObjectURL(new Blob([data],{type:'application/json'}));
+      const a=document.createElement('a');a.href=url;a.download='heartshuffle-backup.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+    });
+    window.addEventListener('message',e=>{
+      if(!/^https:\/\/([a-z0-9-]+\.)*tiktok\.com$/i.test(e.origin)||e.source!==els.player.contentWindow||!current)return;
+      const msg=e.data;
+      if(!msg||msg['x-tiktok-player']!==true)return;
+      if(msg.type==='onStateChange'&&msg.value===0&&els.autoNext.checked)next();
+    });
+    restore();
+  })();
+  </script>
+</body>
+</html>
